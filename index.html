@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FF Code Generator Pro</title>
+    <style>
+        :root {
+            --primary: #ff5722;
+            --secondary: #212121;
+            --background: #0d0d0d;
+            --text: #ffffff;
+            --card-bg: #1a1a1a;
+            --rarity-common: #aaaaaa;
+            --rarity-rare: #3498db;
+            --rarity-epic: #9b59b6;
+            --rarity-legendary: #f1c40f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at top right, #1a1a1a, #0d0d0d);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #444;
+            background: #222;
+            color: white;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-generate:hover {
+            background: #e64a19;
+            transform: translateY(-2px);
+        }
+
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+
+        .btn-generate:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        .result-card {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #111;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+            border: 1px solid #333;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .rarity-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .rarity-common { background: var(--rarity-common); color: black; }
+        .rarity-rare { background: var(--rarity-rare); color: white; }
+        .rarity-epic { background: var(--rarity-epic); color: white; }
+        .rarity-legendary { background: var(--rarity-legendary); color: black; box-shadow: 0 0 10px var(--rarity-legendary); }
+
+        .code-display {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: var(--primary);
+            margin: 1rem 0;
+            word-break: break-all;
+        }
+
+        .item-info {
+            font-size: 1rem;
+            color: #ddd;
+            margin-bottom: 0.5rem;
+        }
+
+        .tx-id {
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>FF Code Generator</h1>
+            <p>Obtenha códigos exclusivos para Free Fire</p>
+        </div>
+
+        <div class="input-group">
+            <label for="playerName">ID do Jogador</label>
+            <input type="text" id="playerName" placeholder="Ex: JohnDoe123" maxlength="20">
+        </div>
+
+        <button id="generateBtn" class="btn-generate">Gerar Código</button>
+
+        <div class="loading" id="loadingIndicator">
+            <div class="spinner"></div>
+            <p>Consultando servidores...</p>
+        </div>
+
+        <div class="result-card" id="resultCard">
+            <div class="rarity-badge" id="rarityBadge">Raro</div>
+            <div class="item-info" id="itemInfo">Item: Gloove de Esporte</div>
+            <div class="code-display" id="codeDisplay">FF-XXXX-XXXX-XXXX</div>
+            <div class="tx-id" id="txId">ID: TX-0000-0000</div>
+        </div>
+
+        <div class="footer">
+            &copy; 2023 FF Code Generator Pro. Código não afiliado à Garena.
+        </div>
+    </div>
+
+    <script>
+        const generateBtn = document.getElementById('generateBtn');
+        const playerNameInput = document.getElementById('playerName');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const resultCard = document.getElementById('resultCard');
+        const codeDisplay = document.getElementById('codeDisplay');
+        const rarityBadge = document.getElementById('rarityBadge');
+        const itemInfo = document.getElementById('itemInfo');
+        const txId = document.getElementById('txId');
+
+        // Mapeamento de classes CSS para raridades
+        const rarityClasses = {
+            "Comum": "rarity-common",
+            "Raro": "rarity-rare",
+            "Épico": "rarity-epic",
+            "Lendário": "rarity-legendary"
+        };
+
+        generateBtn.addEventListener('click', async () => {
+            const playerName = playerNameInput.value.trim();
+            
+            if (!playerName) {
+                alert("Por favor, insira o ID do jogador.");
+                return;
+            }
+
+            // UI Feedback
+            generateBtn.disabled = true;
+            generateBtn.textContent = "Gerando...";
+            loadingIndicator.style.display = 'block';
+            resultCard.style.display = 'none';
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ player_name: playerName })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                // Atualiza UI com o resultado
+                codeDisplay.textContent = data.code;
+                
+                rarityBadge.textContent = data.rarity;
+                rarityBadge.className = `rarity-badge ${rarityClasses[data.rarity]}`;
+                
+                itemInfo.textContent = `Item: ${data.item}`;
+                txId.textContent = `ID: ${data.transaction_id}`;
+
+                resultCard.style.display = 'block';
+
+            } catch (error) {
+                console.error("Erro ao gerar código:", error);
+                alert("Erro ao comunicar com o servidor. Tente novamente.");
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.textContent = "Gerar Código";
+                loadingIndicator.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
